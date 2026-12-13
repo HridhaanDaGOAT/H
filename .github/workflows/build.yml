@@ -15,9 +15,9 @@ jobs:
           - name: Windows
             os: windows-latest
           - name: macOS
-            os: macos-latest
+            os: macos-15-intel
           - name: iOS
-            os: macos-latest
+            os: macos-15-intel
             target: iOS
           - name: Android32
             os: ubuntu-latest
