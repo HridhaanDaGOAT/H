@@ -172,8 +172,8 @@ namespace pulse {
 }
 
 class $modify(PulsePlayLayer, PlayLayer) {
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
+		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 		auto& s = pulse::state();
 		s.reset();
 		s.platformer = level->isPlatformer();
