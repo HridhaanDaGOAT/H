@@ -15,10 +15,11 @@ jobs:
           - name: Windows
             os: windows-latest
           - name: macOS
-            os: macos-15-intel
+            os: macos-latest
           - name: iOS
-            os: macos-15-intel
+            os: macos-latest
             target: iOS
+            configure-args: -DCMAKE_OSX_ARCHITECTURES=arm64
           - name: Android32
             os: ubuntu-latest
             target: Android32
@@ -36,6 +37,7 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           sdk: given
+          configure-args: ${{ matrix.config.configure-args }}
           combine: true
           target: ${{ matrix.config.target }}
 
