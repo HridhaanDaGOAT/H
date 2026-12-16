@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="Better Platformer Ratings estimates Geometry Dash platformer difficulty from your active movement and input intensity.">
+  <title>Better Platformer Ratings</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131d;
+      --panel: #191e2b;
+      --line: #2a3244;
+      --muted: #aab3c5;
+      --text: #f5f7fb;
+      --mint: #72f0bd;
+      --blue: #8ca9ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 0%, #24345b 0, transparent 34rem),
+        radial-gradient(ellipse at 0% 40%, #183b38 0, transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-block: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(140deg, var(--mint), var(--blue));
+      color: #10131d;
+      font-weight: 900;
+    }
+
+    nav { display: flex; gap: 22px; }
+    nav a, .text-link { color: var(--muted); text-decoration: none; }
+    nav a:hover, .text-link:hover { color: var(--text); }
+
+    main { padding-bottom: 70px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 54px;
+      align-items: center;
+      padding-block: 78px 70px;
+    }
+
+    .eyebrow {
+      color: var(--mint);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 14px 0 18px;
+      font-size: clamp(2.7rem, 7vw, 5.2rem);
+      line-height: .99;
+      letter-spacing: -.065em;
+    }
+
+    h1 span {
+      background: linear-gradient(100deg, var(--mint), var(--blue));
+      background-clip: text;
+      color: transparent;
+    }
+
+    .intro {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #1b2231;
+      color: var(--text);
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); border-color: #66728b; }
+    .button.primary { border-color: transparent; background: var(--mint); color: #102018; }
+    .button.primary:hover { background: #a0f7d2; }
+
+    .version {
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .preview {
+      position: relative;
+      padding: 25px;
+      border: 1px solid #ffffff20;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #202a3d, #171b27 72%);
+      box-shadow: 0 30px 90px #0006;
+      transform: rotate(1deg);
+    }
+
+    .preview-top { display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; }
+    .score { margin: 24px 0 2px; font-size: 3.6rem; font-weight: 850; line-height: 1; letter-spacing: -.06em; }
+    .score-label { color: var(--mint); font-weight: 750; }
+    .score-meta { margin-top: 9px; color: var(--muted); font-size: .88rem; }
+    .graph { width: 100%; height: auto; margin-top: 19px; overflow: visible; }
+    .graph path { fill: none; stroke: url(#line); stroke-linecap: round; stroke-linejoin: round; stroke-width: 5; }
+    .graph .under { fill: url(#area); stroke: none; }
+
+    section { padding-block: 30px; }
+    h2 { margin: 0 0 18px; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.04em; }
+    .section-lead { max-width: 660px; margin: -7px 0 23px; color: var(--muted); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .card, .install {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #171c29dd;
+    }
+
+    .icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      place-items: center;
+      margin-bottom: 14px;
+      border: 1px solid #72f0bd35;
+      border-radius: 12px;
+      background: #72f0bd12;
+      color: var(--mint);
+      font-size: 1.15rem;
+    }
+
+    h3 { margin: 0 0 7px; font-size: 1.05rem; }
+    .card p, .install p { margin: 0; color: var(--muted); }
+
+    .install-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .settings-card { margin-top: 15px; }
+    .install ol { margin: 15px 0 0; padding-left: 21px; color: var(--muted); }
+    .install li + li { margin-top: 8px; }
+
+    .platforms { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .tag {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #d6deed;
+      font-size: .82rem;
+    }
+
+    footer {
+      padding-block: 24px 38px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 54px 40px; }
+      .preview { max-width: 460px; transform: none; }
+      .cards { grid-template-columns: 1fr; }
+      .install-layout { grid-template-columns: 1fr; }
+      nav { gap: 13px; font-size: .9rem; }
+    }
+
+    @media (max-width: 440px) {
+      .wrap { width: min(100% - 28px, 1080px); }
+      header { align-items: flex-start; }
+      .brand { max-width: 175px; font-size: .9rem; line-height: 1.25; }
+      nav { flex-direction: column; gap: 2px; text-align: right; }
+      .actions { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="#" aria-label="Better Platformer Ratings home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>Better Platformer Ratings</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/HridhaanDaGOAT/Better-Platformer-Ratings-For-Geode">Repository</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div>
+        <div class="eyebrow">A Geode mod for Geometry Dash</div>
+        <h1>Feel the run.<br><span>See the rating.</span></h1>
+        <p class="intro">A local, automatic difficulty rating for platformer levels, shaped by how actively you play—not just how long the level takes.</p>
+        <div class="actions">
+          <a class="button primary" href="downloads/better-platformer-ratings.geode" download>
+            <span aria-hidden="true">↓</span> Download the .geode
+          </a>
+          <a class="button" href="https://github.com/HridhaanDaGOAT/Better-Platformer-Ratings-For-Geode">
+            View the repository <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="version">Geode 6.1.0 · Geometry Dash 2.2091 · Windows, macOS, iOS, Android</p>
+      </div>
+
+      <div class="preview" aria-label="Example end-of-level rating">
+        <div class="preview-top"><span>LEVEL COMPLETE</span><span>PLATFORMER</span></div>
+        <div class="score">7.4</div>
+        <div class="score-label">Tense</div>
+        <div class="score-meta">Active time 42.8s &nbsp;·&nbsp; Last 6.9</div>
+        <svg class="graph" viewBox="0 0 320 100" role="img" aria-label="Example intensity graph">
+          <defs>
+            <linearGradient id="line" x1="0" x2="1">
+              <stop offset="0" stop-color="#72f0bd"/>
+              <stop offset="1" stop-color="#8ca9ff"/>
+            </linearGradient>
+            <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#72f0bd" stop-opacity=".25"/>
+              <stop offset="1" stop-color="#72f0bd" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="under" d="M0 72 L28 63 L55 69 L82 40 L109 52 L136 27 L164 46 L191 21 L218 42 L245 14 L272 35 L300 9 L320 20 L320 100 L0 100 Z"/>
+          <path d="M0 72 L28 63 L55 69 L82 40 L109 52 L136 27 L164 46 L191 21 L218 42 L245 14 L272 35 L300 9 L320 20"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="wrap" id="features">
+      <div class="eyebrow">What it measures</div>
+      <h2>Your gameplay, turned into a useful snapshot.</h2>
+      <p class="section-lead">The rating is calculated locally and shown when you complete a platformer level. It is an estimate of your run’s intensity, not an official level difficulty.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="icon" aria-hidden="true">◷</div>
+          <h3>Active movement time</h3>
+          <p>Counts time while you are actively playing, with a brief grace period. Idle pauses, deaths, and respawns don’t inflate the run.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">⌁</div>
+          <h3>Input intensity</h3>
+          <p>Weights your inputs over active time, including rapid taps and quick direction reversals, then smooths the signal over the run.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">▥</div>
+          <h3>Personal history & graph</h3>
+          <p>See the intensity timeline and compare with your previous result on that level. Your ratings stay saved locally.</p>
+        </article>
+      </div>
+      <div class="install settings-card">
+        <h3>Make it yours</h3>
+        <p>Choose the sampling interval from 0.1 to 5 seconds and toggle the completion-screen graph in the mod settings.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="install">
+      <div class="eyebrow">Get started</div>
+      <h2>Install it and play your next run.</h2>
+      <div class="install-layout">
+        <article class="install">
+          <h3>Download the mod</h3>
+          <p>The button above downloads the latest successful multi-platform build.</p>
+          <ol>
+            <li>Download the <code>.geode</code> file.</li>
+            <li>Open it with Geode or place it in your Geometry Dash Geode mods folder.</li>
+            <li>Launch the game and complete a platformer level to see your rating.</li>
+          </ol>
+        </article>
+        <article class="install">
+          <h3>Download not working?</h3>
+          <p>Visit the project repository for the source, build workflow, and downloadable build artifacts.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/HridhaanDaGOAT/Better-Platformer-Ratings-For-Geode">Visit the repository <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://github.com/HridhaanDaGOAT/Better-Platformer-Ratings-For-Geode/actions">Open build artifacts</a>
+          </div>
+        </article>
+      </div>
+      <div class="platforms" aria-label="Supported build targets">
+        <span class="tag">Windows</span>
+        <span class="tag">macOS · Apple Silicon</span>
+        <span class="tag">iOS · arm64</span>
+        <span class="tag">Android 32-bit</span>
+        <span class="tag">Android 64-bit</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Made for platformer runs. Ratings are stored on your device.</span>
+      <span>
+        <a class="text-link" href="mailto:dashridhaan8@gmail.com">Contact</a>
+        &nbsp;·&nbsp;
+        <a class="text-link" href="https://github.com/HridhaanDaGOAT/Better-Platformer-Ratings-For-Geode">HridhaanDaGOAT / Better-Platformer-Ratings-For-Geode</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
